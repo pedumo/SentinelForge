@@ -1,0 +1,1 @@
+"""Hunt command-line interface."""

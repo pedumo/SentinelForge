@@ -1,0 +1,129 @@
+# Hunt framework configuration (example). Copy to ~/.hunt/config.yaml or pass --config.
+database:
+  path: ~/.hunt/hunt.db
+output_dir: ~/.hunt/out
+
+logging:
+  level: INFO            # DEBUG | INFO | WARNING | ERROR
+  json_file: ~/.hunt/hunt.log
+  redact_secrets: true
+
+timeouts:
+  subprocess: 600        # seconds
+  http: 15
+  dns: 10
+  port_scan: 300
+
+rate:
+  http_requests_per_second: 10
+  port_scan_packets_per_second: 1000
+  dns_queries_per_second: 20
+
+concurrency:
+  http_threads: 20
+  dns_threads: 10
+  port_scan_workers: 20
+
+tools:
+  enabled: [subfaster, assetfinder, amass, findomain, httpx, katana, gau,
+            waybackurls, dnsx, naabu, nmap, nuclei, whatweb, wafw00f]
+  path_prefix: ""        # optional dir prefix for tool binaries (e.g. ~/go/bin)
+
+nuclei:
+  severity: [low, medium, high, critical]
+  include_templates: []
+  exclude_templates: []
+  tags: []
+  rate_limit: 150
+  bulk_size: 25
+  concurrency: 50
+  tech_aware: true          # target only templates matching detected technologies
+  per_tech_tags: true       # add technology tags (tech, cve, exposures) per asset
+
+ports:
+  default_profile: top-1000
+  profiles:
+    top-100: "100,443,445,3389,5000,8000,8080,8443,8888"
+    top-1000: "1-1024,3306,3389,5432,5900,6379,8080,8443,8888,9200,27017,11211,5000,8081,8082,8000,4500,10000"
+    all: "1-65535"
+
+safety:
+  max_scope_rules_per_program: 1000
+  refuse_unknown_targets: true
+
+# --- hunting (v3) -----------------------------------------------------------
+client:
+  max_workers: 4            # verification engine worker pool
+  per_host_rps: 5           # rate limit for hunt-originated requests
+  timeout_sec: 15
+  verify_tls: true          # set false only in authorized lab environments
+  max_body_bytes: 2097152
+
+# Each engine toggles independently; require_active is enforced regardless.
+engines:
+  sqli:  {enabled: true, time_repeats: 3, min_time_delta_sec: 2.0, union_testing: false}
+  xss:   {enabled: true}
+  ssrf:  {enabled: true, listen_host: "127.0.0.1", listen_port: 0,
+          public_base: ""}      # set public_base to your reachable callback URL
+  lfi:   {enabled: true}
+  open_redirect: {enabled: true, public_base: "", canary_host: ""}
+  cors:  {enabled: true}
+  idor:  {enabled: true}
+  misconfig: {enabled: true}
+
+candidates:
+  max_per_program: 3000
+  max_params_per_url: 10
+
+js:
+  max_files: 500
+  max_file_bytes: 2097152
+  fetch_sourcemaps: false
+
+api:
+  try_common_paths: true
+  graphql_introspection: true
+
+wellknown:
+  paths:
+    - /robots.txt
+    - /sitemap.xml
+    - /.well-known/security.txt
+    - /security.txt
+    - /.well-known/openid-configuration
+    - /openapi.json
+    - /swagger.json
+    - /swagger/index.html
+    - /swagger/index.yaml
+    - /v2/api-docs
+    - /v3/api-docs
+    - /api/swagger.json
+    - /graphql
+    - /actuator
+    - /actuator/health
+    - /.git/config
+    - /.env
+    - /server-status
+    - /crossdomain.xml
+
+# Operator-supplied identities for IDOR verification (>=2 profiles required).
+# Each profile authenticates one real account you are authorized to test with.
+auth:
+  profiles: []              # [{name: userA, token: "...", cookie: "", basic: ""},
+                            #  {name: userB, token: "...", ...}]
+
+# Optional AI triage (heuristic is default and requires no config).
+# LLM backend is only used if enabled AND endpoint+key are set; otherwise the
+# deterministic heuristic classifier runs. Never fabricates findings.
+ai:
+  enabled: false
+  mode: heuristic            # heuristic | llm
+  llm_endpoint: ""           # e.g. https://api.openai.com/v1/chat/completions
+  api_key: ""                # leave empty to force heuristic mode
+
+# --- v2: target valuation (Layer 1) ---------------------------------------
+valuation:
+  enabled: true
+  decay_weeks: 16            # payout-tier freshness decay window
+  default_payout_tier: standard   # premium | standard | community
+  min_ev_per_hour: 0.0       # portfolio floor; programs below this go dormant

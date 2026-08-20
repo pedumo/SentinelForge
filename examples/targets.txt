@@ -1,0 +1,3 @@
+# one target per line; blank lines and # comments ignored
+example.com
+example.org

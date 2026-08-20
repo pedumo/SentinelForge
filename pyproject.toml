@@ -1,0 +1,19 @@
+[project]
+name = "hunt"
+version = "1.0.0"
+description = "Scope-safe bug-bounty reconnaissance and vulnerability-management framework (authorized use only)"
+requires-python = ">=3.10"
+dependencies = ["PyYAML>=6.0"]
+
+[project.scripts]
+hunt = "cli.main:main"
+
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+packages = ["cli", "core", "scope", "database", "recon", "dns", "httpintel",
+            "crawling", "classification", "technology", "scanning", "triage",
+            "evidence", "reporting", "logs", "tools", "config", "migration", "deps", "verification", "ai",
+            "valuation"]

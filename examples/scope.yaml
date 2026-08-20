@@ -1,0 +1,11 @@
+# Example strict scope configuration for an authorized program.
+# Pipeline refuses any target not covered by an include rule below.
+targets:
+  - example.com            # apex + all subdomains
+  - "*.cdn.example.com"    # wildcard: subdomains only, not apex
+  - 10.10.0.0/16           # owned CIDR
+exclude:
+  - "vpn.example.com"
+  - 10.10.99.99
+allowed_ports: [80, 443, 8080, 8443]
+authorized: true
